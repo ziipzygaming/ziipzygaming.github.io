@@ -1,0 +1,193 @@
+/* Shared portfolio cards used on Home and Labs. */
+.project-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin-top: 60px;
+}
+
+.project-card {
+    background: var(--surface-color);
+    padding: 35px;
+    border-radius: var(--radius-large);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: var(--transition-smooth);
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-small {
+    flex: 1 1 400px;
+}
+
+.card-big {
+    flex: 1 1 100%;
+}
+
+.labs-card,
+.socials-card {
+    background: var(--text-main) !important;
+    color: var(--bg-color);
+    justify-content: center;
+    min-height: 400px;
+    flex: 1 1 400px;
+}
+
+.labs-card::before,
+.socials-card::before {
+    position: absolute;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 180px;
+    bottom: -20px;
+    right: -20px;
+    color: var(--bg-color);
+    opacity: 0.05;
+    pointer-events: none;
+    line-height: 1;
+}
+
+.labs-card::before {
+    content: "LABS";
+}
+
+.socials-card::before {
+    content: "SOCL";
+}
+
+.project-card:hover {
+    transform: translateY(-10px);
+    border-color: var(--text-sub);
+}
+
+.browser-mockup {
+    width: 100%;
+    height: 260px;
+    background: var(--bg-color);
+    border-radius: 12px;
+    border: 2px solid var(--accent-glow);
+    overflow: hidden;
+    position: relative;
+}
+
+.browser-header {
+    height: 28px;
+    background: var(--accent-glow);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 6px;
+}
+
+.browser-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-sub);
+    opacity: 0.5;
+}
+
+.live-viewport {
+    width: 100%;
+    height: calc(100% - 28px);
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+}
+
+.live-viewport iframe {
+    width: 1280px;
+    height: 800px;
+    border: none;
+    transform: scale(0.38);
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: auto;
+    position: relative;
+    z-index: 2;
+}
+
+.action-btn {
+    flex: 1;
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    border-radius: 14px;
+    text-align: center;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--text-main);
+    color: var(--bg-color);
+    transition: 0.3s;
+}
+
+.action-btn.secondary {
+    background: transparent;
+    border: 1px solid var(--text-sub);
+    color: var(--text-main);
+}
+
+.action-btn.is-disabled {
+    background: var(--surface-color);
+    border: 1px solid var(--accent-glow);
+    color: var(--text-sub);
+    cursor: default;
+}
+
+.labs-card .action-btn,
+.socials-card .action-btn {
+    background: var(--bg-color);
+    color: var(--text-main);
+    flex: none;
+    width: 200px;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 16px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+[data-status="live"] .badge {
+    background: #d4edda;
+    color: #155724;
+}
+
+[data-status="live"] .badge::after {
+    content: "● Live Release";
+}
+
+[data-status="wip"] .badge {
+    background: #fff3cd;
+    color: #856404;
+}
+
+[data-status="wip"] .badge::after {
+    content: "○ Building";
+}
+
+[data-status="planned"] .badge {
+    background: var(--pale-slate);
+    color: var(--iron-grey);
+}
+
+[data-status="planned"] .badge::after {
+    content: "📂 Conceptual";
+}
