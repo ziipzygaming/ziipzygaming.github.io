@@ -70,3 +70,33 @@ footer {
         padding: 20px;
     }
 }
+
+/* Shared touch targets and keyboard focus. */
+.theme-btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: 0;
+    padding: 0 2px;
+}
+
+.theme-btn:focus-visible,
+.footer-link:focus-visible,
+.action-btn:focus-visible {
+    outline: 3px solid var(--text-main);
+    outline-offset: 3px;
+}
