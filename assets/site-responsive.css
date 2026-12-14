@@ -1,0 +1,341 @@
+/* Shared layouts tuned for touch, narrow screens, and reduced motion. */
+@media (max-width: 900px) {
+    .hero-container {
+        min-height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding: 104px clamp(24px, 6vw, 56px) 42px;
+        text-align: left;
+    }
+
+    .hero-text {
+        width: min(100%, 60rem);
+    }
+
+    .hero-text h1 {
+        font-size: clamp(3rem, 9.5vw, 5.5rem);
+        line-height: 0.96;
+    }
+
+    .orb-canvas {
+        height: clamp(180px, 30vw, 250px);
+        margin-top: 4px;
+    }
+
+    .interactive-blob {
+        width: clamp(150px, 30vw, 230px);
+        height: clamp(150px, 30vw, 230px);
+    }
+
+    .projects-section,
+    .socials-section,
+    .faq-section,
+    .labs-section {
+        padding: 76px clamp(24px, 6vw, 56px);
+    }
+
+    .project-grid,
+    .social-grid,
+    .faq-grid,
+    .lab-grid {
+        gap: 20px;
+        margin-top: 36px;
+    }
+
+    .project-grid,
+    .faq-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .lab-grid {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .stats-bar {
+        justify-content: flex-start;
+        gap: clamp(18px, 4vw, 36px);
+        margin-top: 36px;
+    }
+
+    .stat-value {
+        font-size: clamp(1.9rem, 5vw, 2.4rem);
+    }
+
+    .project-card,
+    .lab-card,
+    .social-card,
+    .faq-card {
+        min-width: 0;
+    }
+
+    .browser-mockup {
+        height: 220px;
+    }
+
+    .action-btn,
+    .theme-btn {
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-container {
+        padding: 94px 22px 30px;
+        gap: 8px;
+        border-bottom-left-radius: 32px;
+        border-bottom-right-radius: 32px;
+    }
+
+    .hero-text h1 {
+        font-size: clamp(2.8rem, 13vw, 4rem);
+        line-height: 0.98;
+        margin-bottom: 18px;
+    }
+
+    .hero-text p.reveal {
+        font-size: 16px !important;
+        line-height: 1.55;
+    }
+
+    .orb-canvas {
+        width: 100%;
+        height: 150px;
+        margin: 8px auto 0;
+    }
+
+    .interactive-blob {
+        width: 132px;
+        height: 132px;
+    }
+
+    .stats-bar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 28px;
+        padding-top: 20px;
+    }
+
+    .stat-value {
+        font-size: clamp(1.6rem, 8vw, 2rem);
+    }
+
+    .stat-label {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+    }
+
+    .projects-section,
+    .socials-section,
+    .faq-section,
+    .labs-section {
+        padding: 58px 20px;
+    }
+
+    .project-grid,
+    .social-grid,
+    .faq-grid,
+    .lab-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 28px;
+    }
+
+    .project-card,
+    .lab-card,
+    .faq-card {
+        padding: 24px;
+        border-radius: 24px;
+    }
+
+    .lab-card {
+        min-height: 0;
+    }
+
+    .faq-grid {
+        display: grid;
+    }
+
+    .social-card {
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        text-align: left;
+        gap: 16px;
+        min-height: 88px;
+        padding: 20px 22px;
+    }
+
+    .social-card h3 {
+        font-size: 20px;
+        margin-top: 0;
+    }
+
+    .social-icon {
+        width: 40px;
+        flex: 0 0 40px;
+        font-size: 30px;
+    }
+
+    .social-handle {
+        overflow-wrap: anywhere;
+    }
+
+    .browser-mockup {
+        height: 178px;
+    }
+
+    .live-viewport iframe {
+        transform: scale(0.22);
+    }
+
+    .btn-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 12px;
+    }
+
+    .labs-card .action-btn,
+    .socials-card .action-btn {
+        width: 100%;
+        flex: auto;
+    }
+
+    .badge {
+        margin-bottom: 0;
+    }
+
+    .faq-card h3 {
+        font-size: 21px;
+    }
+
+    footer {
+        padding: 52px 20px 28px;
+    }
+
+    .footer-logo {
+        font-size: 34px;
+        margin-bottom: 14px;
+    }
+
+    .footer-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .footer-link {
+        justify-content: center;
+        min-height: 46px;
+        margin: 0;
+        padding: 0 8px;
+        border: 1px solid var(--accent-glow);
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    footer > p {
+        max-width: 38ch;
+        margin-top: 24px !important;
+        line-height: 1.5;
+    }
+
+    .labs-card::before,
+    .socials-card::before {
+        font-size: clamp(110px, 36vw, 160px);
+        bottom: -14px;
+        right: -12px;
+    }
+}
+
+@media (min-width: 380px) and (max-width: 640px) {
+    .live-viewport iframe {
+        transform: scale(0.25);
+    }
+}
+
+@media (max-width: 379px) {
+    nav {
+        padding: 16px;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .theme-btn {
+        padding: 10px 14px;
+        font-size: 11px;
+    }
+
+    .btn-group {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stats-bar {
+        gap: 8px;
+    }
+
+    .stat-label {
+        font-size: 9px;
+        letter-spacing: 0.03em;
+    }
+
+    .browser-mockup {
+        height: 152px;
+    }
+
+    .live-viewport iframe {
+        transform: scale(0.18);
+    }
+
+    .social-card {
+        padding: 18px;
+    }
+}
+
+@media (hover: none) {
+    .project-card:hover,
+    .lab-card:hover,
+    .social-card:hover,
+    .faq-card:hover {
+        transform: none;
+    }
+
+    .project-card:active,
+    .lab-card:active,
+    .social-card:active,
+    .faq-card:active {
+        border-color: var(--text-sub);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+    }
+
+    .interactive-blob {
+        animation: none;
+    }
+}
