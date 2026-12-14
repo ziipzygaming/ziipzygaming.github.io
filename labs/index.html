@@ -119,44 +119,23 @@
 
         /* --- Labs Grid --- */
         .labs-section { padding: 120px 10%; }
-        .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px; margin-top: 40px; }
 
-        .lab-card {
-            background: var(--surface-color); padding: 40px;
-            border-radius: var(--radius-large); transition: var(--transition-smooth);
-            border: 1px solid transparent; display: flex; flex-direction: column; gap: 20px;
-            position: relative; text-decoration: none; color: inherit;
-        }
-        .lab-card:hover { transform: translateY(-10px); border-color: var(--text-main); background: var(--bg-color); }
 
         /* Dynamic Status Badges */
-        .badge {
-            display: inline-block; padding: 6px 14px; border-radius: 100px;
-            font-size: 11px; font-weight: 800; text-transform: uppercase; align-self: flex-start;
-        }
-        .status-live { background: rgba(68, 255, 136, 0.15); color: #2ecc71; }
-        .status-wip { background: rgba(255, 200, 68, 0.15); color: #f1c40f; }
-        .status-planned { background: var(--pale-slate); color: var(--iron-grey); }
-        .status-deprecated { background: rgba(255, 68, 68, 0.15); color: #e74c3c; }
 
         /* Overlay Button */
-        .project-link-overlay {
-            position: absolute; top: 20px; right: 20px;
-            background: var(--text-main); color: var(--bg-color);
-            padding: 8px 18px; border-radius: 100px; font-size: 11px; font-weight: 800;
-            text-transform: uppercase; opacity: 0; transform: translateY(10px);
-            transition: all 0.4s var(--easing);
-        }
-        .lab-card:hover .project-link-overlay { opacity: 1; transform: translateY(0); }
 
-        /* Footer */
+                .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; margin-top: 40px; align-items: stretch; }
+        .lab-card { min-height: 285px; }
+        .lab-card-copy { display: grid; gap: 10px; }
+        .lab-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 28px; letter-spacing: -0.5px; line-height: 1.1; }
+        .lab-card p { color: var(--text-sub); font-size: 14px; line-height: 1.55; }
+        .lab-card .btn-group { margin-top: auto; }
 
-        @media (max-width: 900px) {
-            .hero-container { grid-template-columns: 1fr; text-align: center; padding-top: 100px; }
-            .stats-bar { justify-content: center; }
-        }
     </style>
     <link rel="stylesheet" href="/assets/site-shell.css">
+    <link rel="stylesheet" href="/assets/site-components.css">
+    <link rel="stylesheet" href="/assets/site-responsive.css">
 </head>
 <body>
 
@@ -164,55 +143,79 @@
 
     <nav>
         <a href="/" class="logo">ZIIPZY</a>
-        <button class="theme-btn" onclick="toggleTheme()">Switch Theme</button>
+        <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle light and dark theme">Switch Theme</button>
     </nav>
 
     <section class="hero-container">
         <div class="hero-text">
             <p class="reveal" style="text-transform: uppercase; letter-spacing: 2px; color: var(--text-sub); font-weight: 700; font-size: 12px;">Experimental Protocols</p>
             <h1 class="reveal">The<br>Labs.</h1>
-            <p class="reveal" style="color: var(--text-sub); font-size: 18px; max-width: 500px;">Stress testing monochrome variables and the boundaries between structure and chaos.</p>
+            <p class="reveal" style="color: var(--text-sub); font-size: 18px; max-width: 500px;">A home for tools, experiments, and ideas in progress.</p>
             
             <div class="stats-bar reveal">
-                <div class="stat-item"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Units</span></div>
+                <div class="stat-item"><span class="stat-value" id="statTotal">0</span><span class="stat-label">Projects</span></div>
                 <div class="stat-item"><span class="stat-value" id="statLive">0</span><span class="stat-label">Live</span></div>
-                <div class="stat-item"><span class="stat-value" id="statWip">0</span><span class="stat-label">WIP</span></div>
+                <div class="stat-item"><span class="stat-value" id="statWip">0</span><span class="stat-label">In progress</span></div>
             </div>
         </div>
         <div class="orb-canvas reveal">
-            <div class="interactive-blob"></div>
+            <div class="interactive-blob" aria-hidden="true"></div>
         </div>
     </section>
 
     <section class="labs-section">
-        <p class="reveal" style="text-transform: uppercase; letter-spacing: 2px; color: var(--text-sub); font-weight: 700;">Active Repository</p>
+        <p class="reveal" style="text-transform: uppercase; letter-spacing: 2px; color: var(--text-sub); font-weight: 700;">Experimental Projects</p>
         
         <div class="lab-grid" id="labContainer">
-            <a href="calc" class="lab-card" data-status="planned">
-                <h3 style="font-family: 'Space Grotesk'; font-size: 28px;">Calc OS</h3>
-                <p style="color: var(--text-sub);">Calculator for fast number processing.</p>
-            </a>
+            <article class="project-card card-small lab-card reveal" data-status="planned">
+                <span class="badge">Planned</span>
+                <div class="lab-card-copy">
+                    <h3>Calc OS</h3>
+                    <p>Calculator for fast number processing.</p>
+                </div>
+                <div class="btn-group">
+                    <span class="action-btn is-disabled" aria-disabled="true">Coming soon</span>
+                </div>
+            </article>
 
-            <a href="#" class="lab-card" data-status="planned">
-                <h3 style="font-family: 'Space Grotesk'; font-size: 28px;">Voxel Core</h3>
-                <p style="color: var(--text-sub);">Custom 3D rendering engine for browser architecture.</p>
-            </a>
+            <article class="project-card card-small lab-card reveal" data-status="planned">
+                <span class="badge">Planned</span>
+                <div class="lab-card-copy">
+                    <h3>Voxel Core</h3>
+                    <p>Custom 3D rendering engine for browser architecture.</p>
+                </div>
+                <div class="btn-group">
+                    <span class="action-btn is-disabled" aria-disabled="true">Coming soon</span>
+                </div>
+            </article>
 
-            <a href="#" class="lab-card" data-status="planned">
-                <h3 style="font-family: 'Space Grotesk'; font-size: 28px;">Atmosphere</h3>
-                <p style="color: var(--text-sub);">Real-time procedural weather generation logic.</p>
-            </a>
+            <article class="project-card card-small lab-card reveal" data-status="planned">
+                <span class="badge">Planned</span>
+                <div class="lab-card-copy">
+                    <h3>Atmosphere</h3>
+                    <p>Real-time procedural weather generation logic.</p>
+                </div>
+                <div class="btn-group">
+                    <span class="action-btn is-disabled" aria-disabled="true">Coming soon</span>
+                </div>
+            </article>
 
-            <a href="#" class="lab-card" data-status="planned">
-                <h3 style="font-family: 'Space Grotesk'; font-size: 28px;">Legacy V1</h3>
-                <p style="color: var(--text-sub);">The original monolithic CSS experiments.</p>
-            </a>
+            <article class="project-card card-small lab-card reveal" data-status="planned">
+                <span class="badge">Planned</span>
+                <div class="lab-card-copy">
+                    <h3>Legacy V1</h3>
+                    <p>The original monolithic CSS experiments.</p>
+                </div>
+                <div class="btn-group">
+                    <span class="action-btn is-disabled" aria-disabled="true">Coming soon</span>
+                </div>
+            </article>
         </div>
     </section>
 
     <footer>
         <div class="footer-logo">ZIIPZY</div>
-        <div class="reveal">
+        <div class="footer-links reveal">
             <a href="https://github.com/ziipzygaming" class="footer-link">GitHub Profile</a>
             <a href="labs" class="footer-link">Labs</a>
             <a href="socials" class="footer-link">Socials</a>
@@ -222,83 +225,53 @@
     </footer>
 
     <script>
-        /* ===== CONFIG ===== */
         const STATUS_ORDER = { live: 0, wip: 1, planned: 2, deprecated: 3 };
-        const STATUS_CONFIG = {
-            live:       { label: 'Live',       overlay: 'Open',    class: 'status-live' },
-            wip:        { label: 'WIP',        overlay: 'Preview', class: 'status-wip' },
-            planned:    { label: 'Planned',    overlay: 'Soon',    class: 'status-planned' },
-            deprecated: { label: 'Deprecated', overlay: 'Archive', class: 'status-deprecated' }
+        const STATUS_LABELS = {
+            live: "Live",
+            wip: "In progress",
+            planned: "Planned",
+            deprecated: "Archived"
         };
 
-        /* ===== AUTO SORT + BADGES + STATS ===== */
         function initProjects() {
-            const container = document.getElementById('labContainer');
-            const items = Array.from(container.querySelectorAll('.lab-card[data-status]'));
-            
-            let total = 0, live = 0, wip = 0;
-
-            // Sort by defined status order
+            const container = document.getElementById("labContainer");
+            const items = Array.from(container.querySelectorAll(".lab-card[data-status]"));
             items.sort((a, b) => STATUS_ORDER[a.dataset.status] - STATUS_ORDER[b.dataset.status]);
 
+            let live = 0;
+            let wip = 0;
             items.forEach(item => {
                 const status = item.dataset.status;
-                const config = STATUS_CONFIG[status];
-
-                // Create Badge
-                if (!item.querySelector('.badge')) {
-                    const badge = document.createElement('span');
-                    badge.className = `badge ${config.class}`;
-                    badge.textContent = config.label;
-                    item.prepend(badge); // Put badge at top
-                }
-
-                // Create Hover Overlay
-                if (!item.querySelector('.project-link-overlay')) {
-                    const overlay = document.createElement('span');
-                    overlay.className = 'project-link-overlay';
-                    overlay.textContent = config.overlay;
-                    item.appendChild(overlay);
-                }
-
-                // Update Counters
-                total++;
-                if (status === 'live') live++;
-                if (status === 'wip') wip++;
-
-                // Re-append in sorted order
-                item.classList.add('reveal');
+                const badge = item.querySelector(".badge");
+                if (badge && STATUS_LABELS[status]) badge.textContent = STATUS_LABELS[status];
+                if (status === "live") live++;
+                if (status === "wip") wip++;
                 container.appendChild(item);
             });
 
-            // Update DOM Stats
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statLive').textContent = live;
-            document.getElementById('statWip').textContent = wip;
+            document.getElementById("statTotal").textContent = items.length;
+            document.getElementById("statLive").textContent = live;
+            document.getElementById("statWip").textContent = wip;
         }
 
-        /* ===== THEME & LOAD ===== */
         const html = document.documentElement;
         function toggleTheme() {
-            const target = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-            html.setAttribute('data-theme', target);
-            localStorage.setItem('theme', target);
+            const target = html.getAttribute("data-theme") === "light" ? "dark" : "light";
+            html.setAttribute("data-theme", target);
+            localStorage.setItem("theme", target);
         }
 
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('active');
+                if (entry.isIntersecting) entry.target.classList.add("active");
             });
         }, { threshold: 0.1 });
 
-        window.addEventListener('load', () => {
-            const savedTheme = localStorage.getItem('theme') || 'light';
-            html.setAttribute('data-theme', savedTheme);
-            
+        window.addEventListener("load", () => {
+            html.setAttribute("data-theme", localStorage.getItem("theme") || "light");
             initProjects();
-            
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-            setTimeout(() => document.body.classList.add('loaded'), 1000);
+            document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+            setTimeout(() => document.body.classList.add("loaded"), 1000);
         });
     </script>
 </body>
