@@ -154,6 +154,7 @@
         }
     </style>
     <link rel="stylesheet" href="/assets/site-shell.css">
+    <link rel="stylesheet" href="/assets/site-responsive.css">
 </head>
 <body>
 
@@ -161,7 +162,7 @@
 
     <nav>
         <a href="/" class="logo">ZIIPZY</a>
-        <button class="theme-btn" onclick="toggleTheme()">Switch Theme</button>
+        <button class="theme-btn" onclick="toggleTheme()" aria-label="Toggle light and dark theme">Switch Theme</button>
     </nav>
 
     <section class="hero-container">
@@ -170,7 +171,7 @@
             <p class="reveal" style="color: var(--text-sub); font-size: 18px; max-width: 500px;">Connect with me across the web. I'm active on these frequencies.</p>
         </div>
         <div class="orb-canvas reveal">
-            <div class="interactive-blob"></div>
+            <div class="interactive-blob" aria-hidden="true"></div>
         </div>
     </section>
 
@@ -182,7 +183,7 @@
 
     <footer>
         <div class="footer-logo">ZIIPZY</div>
-        <div class="reveal">
+        <div class="footer-links reveal">
             <a href="https://github.com/ziipzygaming" class="footer-link">GitHub Profile</a>
             <a href="labs" class="footer-link">Labs</a>
             <a href="socials" class="footer-link">Socials</a>
@@ -222,7 +223,7 @@
         function renderSocials() {
             const container = document.getElementById('socialGrid');
             container.innerHTML = mySocials.map(link => `
-                <a href="${link.url}" target="_blank" class="social-card reveal">
+                <a href="${link.url}" target="_blank" rel="noopener noreferrer" class="social-card reveal">
                     <i class="${link.icon} social-icon"></i>
                     <div>
                         <h3>${link.title}</h3>
