@@ -28,7 +28,8 @@
 }
 
 .labs-card,
-.socials-card {
+.socials-card,
+.sqes-card {
     background: var(--text-main) !important;
     color: var(--bg-color);
     justify-content: center;
@@ -37,7 +38,8 @@
 }
 
 .labs-card::before,
-.socials-card::before {
+.socials-card::before,
+.sqes-card::before {
     position: absolute;
     font-family: 'Space Grotesk', sans-serif;
     font-weight: 700;
@@ -56,6 +58,10 @@
 
 .socials-card::before {
     content: "SOCL";
+}
+
+.sqes-card::before {
+    content: "SQES";
 }
 
 .project-card:hover {
@@ -147,7 +153,8 @@
 }
 
 .labs-card .action-btn,
-.socials-card .action-btn {
+.socials-card .action-btn,
+.sqes-card .action-btn {
     background: var(--bg-color);
     color: var(--text-main);
     flex: none;
