@@ -252,7 +252,8 @@
     }
 
     .labs-card::before,
-    .socials-card::before {
+    .socials-card::before,
+    .sqes-card::before {
         font-size: clamp(110px, 36vw, 160px);
         bottom: -14px;
         right: -12px;
