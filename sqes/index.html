@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silver Q. Electronics & Electrical Specialists | Est. 1998</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <style>
+        :root {
+            --bg: #07080d;
+            --bg-elevated: #0f111a;
+            --surface: rgba(255, 255, 255, 0.03);
+            --surface-hover: rgba(124, 77, 255, 0.08);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #7c4dff;
+            --accent-2: #00e5ff;
+            --accent-glow: rgba(124, 77, 255, 0.35);
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- OPTIMIZING INTRO LOADER --- */
+        #intro-loader {
+            position: fixed; inset: 0; z-index: 3000;
+            background: var(--bg);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            text-align: center; padding: 24px;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        #intro-loader.fade-out {
+            opacity: 0; visibility: hidden; pointer-events: none;
+        }
+        .loader-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; letter-spacing: 3px;
+            color: var(--accent-2); text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+        .loader-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1.05rem, 3.5vw, 1.5rem);
+            letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--text-muted);
+        }
+        .loader-text span {
+            color: var(--accent); font-weight: 700;
+        }
+        .loader-bar {
+            width: 240px; height: 4px; background: rgba(255,255,255,0.08);
+            border-radius: 99px; margin-top: 20px; overflow: hidden;
+        }
+        .loader-fill {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            box-shadow: 0 0 14px var(--accent);
+            animation: loadFill 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes loadFill { to { width: 100%; } }
+
+        /* --- BACKGROUND --- */
+        #bg-canvas {
+            position: fixed; inset: 0; z-index: -2;
+            background: radial-gradient(circle at 20% 0%, rgba(124, 77, 255, 0.14) 0%, transparent 45%),
+                        radial-gradient(circle at 80% 10%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+                        var(--bg);
+        }
+        .grid-overlay {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at 50% 30%, black 30%, transparent 85%);
+        }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 5%;
+            background: rgba(7, 8, 13, 0.78);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-brand {
+            font-weight: 800; font-size: 1.05rem; letter-spacing: -0.5px;
+            display: flex; align-items: center; gap: 10px;
+            color: #fff; text-decoration: none;
+        }
+        .nav-brand span {
+            color: var(--accent-2); font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; padding: 3px 8px;
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            background: rgba(0, 229, 255, 0.08);
+            border-radius: 6px;
+        }
+        .nav-links { display: flex; gap: 26px; align-items: center; }
+        .nav-links a {
+            color: var(--text-muted); text-decoration: none; font-size: 0.82rem;
+            font-weight: 600; letter-spacing: 0.4px; transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-cta {
+            background: var(--accent); color: #fff !important;
+            padding: 9px 20px; border-radius: 99px;
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .nav-cta:hover { background: #8e63ff; }
+
+        .menu-toggle {
+            display: none; background: var(--surface); border: 1px solid var(--border);
+            color: #fff; padding: 8px 14px; border-radius: 8px;
+            font-size: 0.78rem; font-weight: 700; cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .mobile-drawer {
+            display: none; position: fixed; top: 61px; left: 0; right: 0;
+            background: rgba(7, 8, 13, 0.97); backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border); z-index: 99;
+            flex-direction: column; padding: 20px 5%; gap: 14px;
+        }
+        .mobile-drawer.open { display: flex; }
+        .mobile-drawer a {
+            color: #fff; text-decoration: none; font-size: 0.95rem;
+            font-weight: 600; padding: 10px 0; border-bottom: 1px solid var(--border);
+        }
+
+        /* --- HERO --- */
+        .hero {
+            min-height: 92vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; text-align: center;
+            padding: 120px 5% 50px; position: relative;
+        }
+        .legacy-pill {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem; letter-spacing: 2px; color: var(--accent-2);
+            margin-bottom: 22px; font-weight: 700; text-transform: uppercase;
+            padding: 7px 16px; border: 1px solid rgba(0, 229, 255, 0.28);
+            border-radius: 99px; background: rgba(0, 229, 255, 0.06);
+        }
+        h1 {
+            font-size: clamp(2.3rem, 6.5vw, 4.7rem); font-weight: 800;
+            letter-spacing: -2px; margin-bottom: 24px; max-width: 980px;
+            line-height: 1.06;
+            background: linear-gradient(180deg, #ffffff 20%, #a5b4fc 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-sub {
+            max-width: 660px; color: var(--text-muted);
+            font-size: clamp(0.95rem, 2vw, 1.12rem); margin-bottom: 34px;
+        }
+
+        /* --- SPECIALIZATION CYLINDER --- */
+        .specialize-hub {
+            display: flex; align-items: center; justify-content: center;
+            gap: 16px; width: 100%; height: 96px;
+            perspective: 1200px; margin-bottom: 38px;
+            cursor: pointer;
+        }
+        .specialize-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; letter-spacing: 2px; color: var(--accent-2);
+            font-weight: 700; white-space: nowrap; text-transform: uppercase;
+        }
+        .cylinder-box {
+            width: 280px; height: 100%; position: relative;
+            display: flex; align-items: center;
+            overflow: hidden; border-left: 2px solid var(--accent);
+        }
+        .cylinder {
+            position: relative; height: 40px; width: 100%;
+            transform-style: preserve-3d;
+            animation: rotate-cyl 16s linear infinite;
+        }
+        .cylinder-item {
+            position: absolute; width: 100%; height: 40px;
+            display: flex; align-items: center; justify-content: flex-start;
+            padding-left: 20px;
+            font-size: 1.45rem; font-weight: 800; color: #fff;
+            backface-visibility: hidden;
+        }
+        .etc-highlight { color: var(--accent-2) !important; }
+        @keyframes rotate-cyl { 0% { transform: rotateX(0deg); } 100% { transform: rotateX(-360deg); } }
+
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 15px 32px; background: var(--accent);
+            color: #fff; text-decoration: none; font-weight: 700; font-size: 0.88rem;
+            border-radius: 99px; transition: 0.25s;
+            box-shadow: 0 0 28px var(--accent-glow); border: none; cursor: pointer;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 0 38px rgba(124, 77, 255, 0.6); }
+        .btn-outline {
+            background: var(--surface); border: 1px solid var(--border);
+            box-shadow: none; color: #fff;
+        }
+        .btn-outline:hover { border-color: var(--accent-2); background: rgba(0, 229, 255, 0.08); box-shadow: none; }
+
+        /* --- EXPAND OVERLAY --- */
+        #expand-overlay {
+            position: fixed; inset: 0; background: rgba(7, 8, 13, 0.96);
+            z-index: 2000; display: none; flex-direction: column;
+            justify-content: center; align-items: center; padding: 20px;
+            backdrop-filter: blur(20px);
+            opacity: 0; transform: scale(0.92);
+            transition: all 0.35s ease;
+        }
+        #expand-overlay.active { opacity: 1; transform: scale(1); display: flex; }
+        .expanded-list { list-style: none; text-align: center; }
+        .expanded-list li {
+            font-size: clamp(1.35rem, 4.5vw, 2.3rem); font-weight: 800;
+            margin: 12px 0; color: #fff; opacity: 0; transform: translateY(20px);
+            transition: 0.35s;
+        }
+        .expanded-list li.show { opacity: 1; transform: translateY(0); }
+
+        /* --- MAIN CONTAINER --- */
+        .container {
+            max-width: 1240px; margin: 0 auto; padding: 20px 5% 90px;
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 20px;
+        }
+        .card {
+            background: var(--surface); backdrop-filter: blur(12px);
+            border: 1px solid var(--border); padding: 28px; border-radius: var(--radius);
+            transition: border-color 0.25s, background 0.25s, transform 0.25s;
+        }
+        .card:hover { border-color: rgba(124, 77, 255, 0.45); background: var(--surface-hover); }
+
+        .span-12 { grid-column: span 12; }
+        .span-8 { grid-column: span 8; }
+        .span-4 { grid-column: span 4; }
+        .span-3 { grid-column: span 3; }
+
+        .section-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem; letter-spacing: 2px; color: var(--accent-2);
+            margin-bottom: 14px; font-weight: 700; text-transform: uppercase;
+            display: block;
+        }
+        .card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+        .card p { font-size: 0.88rem; color: var(--text-muted); }
+
+        /* --- DEVICE & APPLIANCE FILTER --- */
+        .filter-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 24px;
+        }
+        .filter-btn {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            color: var(--text-muted); padding: 9px 16px; border-radius: 8px;
+            font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.2s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--accent); color: #fff; border-color: var(--accent);
+        }
+
+        .device-groups {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 18px;
+        }
+        .device-group {
+            background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border);
+            padding: 20px; border-radius: 12px;
+        }
+        .device-group.hidden { display: none; }
+        .device-group h4 {
+            font-size: 0.92rem; font-weight: 700; color: #fff;
+            margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .device-group h4 span {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+            color: var(--accent-2); font-weight: 500; white-space: nowrap;
+        }
+        .brand-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+        .brand-tag {
+            font-size: 0.75rem; padding: 5px 10px; border-radius: 6px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .brand-tag.highlight {
+            border-color: rgba(124, 77, 255, 0.5);
+            color: #fff;
+            background: rgba(124, 77, 255, 0.16);
+        }
+
+        /* --- NEWS & UPDATES --- */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 18px;
+            margin-top: 24px;
+        }
+        .news-item {
+            display: flex;
+            flex-direction: column;
+            min-height: 220px;
+            padding: 22px;
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.25s ease;
+        }
+        .news-item:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            background: var(--surface-hover);
+        }
+        .news-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 1.5px;
+            color: var(--accent-2);
+            margin-bottom: 14px;
+        }
+        .news-item h3 {
+            color: #fff;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+        }
+        .news-item p {
+            color: var(--text-muted);
+            font-size: 0.83rem;
+            line-height: 1.7;
+        }
+        .news-read {
+            color: var(--accent-2);
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        /* --- PORTAL & HOURS --- */
+        .fb-portal {
+            width: 100%; height: 560px; background: #fff;
+            border-radius: 10px; overflow: hidden; display: flex; justify-content: center;
+        }
+        .hours-block { margin-bottom: 24px; }
+        .hours-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted);
+        }
+        .hours-time { font-size: 1.75rem; font-weight: 800; margin-top: 2px; }
+        .leader-link { color: #fff; text-decoration: none; font-weight: 700; }
+        .leader-link:hover { color: var(--accent-2); }
+
+        /* --- MAP --- */
+        .map-header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 14px; margin-bottom: 16px;
+        }
+        .map-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .map-btn {
+            padding: 10px 18px; font-size: 0.8rem; border-radius: 8px;
+            font-weight: 700; text-decoration: none; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+            transition: 0.2s; border: 1px solid var(--border);
+            background: rgba(255,255,255,0.05); color: #fff;
+        }
+        .map-btn:hover { border-color: var(--accent-2); background: rgba(0, 229, 255, 0.08); }
+        .map-btn.primary {
+            background: var(--accent); border-color: var(--accent);
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+        #map {
+            height: 380px; width: 100%;
+            filter: grayscale(0.85) invert(0.92) contrast(1.15);
+            border-radius: 12px; border: 1px solid var(--border);
+        }
+
+        footer {
+            padding: 48px 5%; border-top: 1px solid var(--border);
+            text-align: center; color: var(--text-muted); font-size: 0.8rem;
+        }
+
+        @media (max-width: 900px) {
+            .nav-links { display: none; }
+            .menu-toggle { display: block; }
+            .specialize-hub { flex-direction: column; height: auto; gap: 6px; }
+            .cylinder-box { border-left: none; width: 100%; justify-content: center; height: 48px; }
+            .cylinder-item { justify-content: center; padding-left: 0; font-size: 1.3rem; }
+            .span-8, .span-4, .span-3, .span-12 { grid-column: span 12; }
+            .card { padding: 22px; }
+            .fb-portal { height: 460px; }
+            #map { height: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- OPTIMIZING INTRO -->
+    <div id="intro-loader">
+        <div class="loader-badge">Silver Q.</div>
+        <div class="loader-text">Optimizing for <span id="device-mode">System</span>...</div>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="grid-overlay"></div>
+    <div id="fb-root"></div>
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js#xfbml=1&version=v18.0"></script>
+
+    <nav>
+        <a href="#" class="nav-brand">SILVER Q. <span>EST. 1998</span></a>
+        <div class="nav-links">
+            <a href="#services">Services</a>
+            <a href="#devices">Supported Devices</a>
+            <a href="#news">News</a>
+            <a href="#portal">Portal & Hours</a>
+            <a href="#location">Location</a>
+            <a href="https://www.facebook.com/profile.php?id=61582774085939" class="nav-cta">Message Us</a>
+        </div>
+        <button class="menu-toggle" onclick="toggleMobileMenu()">MENU</button>
+    </nav>
+
+    <div class="mobile-drawer" id="mobile-drawer">
+        <a href="#services" onclick="toggleMobileMenu()">Services</a>
+        <a href="#devices" onclick="toggleMobileMenu()">Supported Devices & Appliances</a>
+        <a href="#news" onclick="toggleMobileMenu()">News & Updates</a>
+        <a href="#portal" onclick="toggleMobileMenu()">Portal & Hours</a>
+        <a href="#location" onclick="toggleMobileMenu()">Location & Directions</a>
+        <a href="https://www.facebook.com/profile.php?id=61582774085939" style="color: var(--accent-2);">Message Specialists</a>
+    </div>
+
+    <div id="expand-overlay" onclick="closeList()">
+        <ul class="expanded-list" id="list-container"></ul>
+        <p style="margin-top: 32px; font-size: 0.72rem; color: var(--accent-2); letter-spacing: 3px; text-transform: uppercase;">Tap Anywhere to Close</p>
+    </div>
+
+    <section class="hero">
+        <div class="legacy-pill">Established 1998 • Sagbayan, Bohol</div>
+        <h1>Silver Q. Electronics & Electrical Specialists</h1>
+        <p class="hero-sub">
+            From board-level smartphone &amp; laptop micro-soldering to household appliances, rice cookers, washers, and industrial wiring.
+        </p>
+
+        <div class="specialize-hub" onclick="expandList()">
+            <div class="specialize-text">We Specialize In</div>
+            <div class="cylinder-box">
+                <div class="cylinder" id="cylinder"></div>
+            </div>
+        </div>
+
+        <div class="hero-actions">
+            <a href="https://www.facebook.com/profile.php?id=61582774085939" class="btn">Message Specialists</a>
+            <a href="#devices" class="btn btn-outline">Browse Supported Devices</a>
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- CORE SERVICES -->
+        <div class="card span-3" id="services">
+            <span class="section-label">01 / Mobile &amp; iOS</span>
+            <h3>Phones &amp; Checkm8</h3>
+            <p>Firmware flashing, FRP/account recovery, passcode &amp; MDM servicing, and A5–A11 bootrom diagnostics.</p>
+        </div>
+        <div class="card span-3">
+            <span class="section-label">02 / Computers</span>
+            <h3>Laptops &amp; MacBooks</h3>
+            <p>Logic board micro-soldering, screen &amp; battery replacement, BIOS/UEFI, and OS recovery.</p>
+        </div>
+        <div class="card span-3">
+            <span class="section-label">03 / Home &amp; Kitchen</span>
+            <h3>Appliances &amp; Washers</h3>
+            <p>Rice cookers, washing machines, electric fans, microwaves, blenders, and refrigerators.</p>
+        </div>
+        <div class="card span-3">
+            <span class="section-label">04 / Power &amp; AV</span>
+            <h3>TVs &amp; Electrical</h3>
+            <p>LED/LCD/Smart TVs, audio amplifiers, power supplies, inverters, and general wiring.</p>
+        </div>
+
+        <!-- SUPPORTED DEVICES & APPLIANCES -->
+        <div class="card span-12" id="devices">
+            <span class="section-label">Supported Devices &amp; Servicing</span>
+            <p style="max-width: 780px;">
+                Filter by category to view the mobile devices, computers, and home electrical appliances we service daily.
+            </p>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterDevices('all', this)">All Categories</button>
+                <button class="filter-btn" onclick="filterDevices('appliances', this)">Appliances &amp; Electrical</button>
+                <button class="filter-btn" onclick="filterDevices('apple', this)">Apple / iOS</button>
+                <button class="filter-btn" onclick="filterDevices('checkm8', this)">Checkm8 (A5–A11)</button>
+                <button class="filter-btn" onclick="filterDevices('laptops', this)">Laptops &amp; MacBooks</button>
+                <button class="filter-btn" onclick="filterDevices('android', this)">Android Brands</button>
+            </div>
+
+            <div class="device-groups">
+                <div class="device-group" data-category="appliances">
+                    <h4>Home &amp; Kitchen Appliances <span>Electrical</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag highlight">Rice Cookers</span>
+                        <span class="brand-tag highlight">Washing Machines &amp; Spinners</span>
+                        <span class="brand-tag highlight">Electric Fans (Stand / Wall / Orbit)</span>
+                        <span class="brand-tag highlight">LED / LCD / Smart TVs</span>
+                        <span class="brand-tag">Microwaves &amp; Electric Ovens</span>
+                        <span class="brand-tag">Refrigerators &amp; Freezers</span>
+                        <span class="brand-tag">Blenders &amp; Mixers</span>
+                        <span class="brand-tag">Flat Irons &amp; Water Heaters</span>
+                        <span class="brand-tag">Audio Amplifiers &amp; Speakers</span>
+                        <span class="brand-tag">Power Supplies &amp; Inverters</span>
+                    </div>
+                </div>
+
+                <div class="device-group" data-category="apple">
+                    <h4>Apple / iOS Devices <span>A5 — A19</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag highlight">iPhone 4 — iPhone 17 Pro Max</span>
+                        <span class="brand-tag highlight">All iPad Models</span>
+                        <span class="brand-tag">iOS 13 — iOS 27</span>
+                        <span class="brand-tag">Passcode &amp; MDM</span>
+                        <span class="brand-tag">Firmware Restore</span>
+                    </div>
+                </div>
+
+                <div class="device-group" data-category="checkm8">
+                    <h4>Checkm8 Hardware <span>Bootrom A5–A11</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag highlight">iPhone 5s / 6 / 6 Plus</span>
+                        <span class="brand-tag highlight">iPhone 6s / 6s Plus / SE (1st)</span>
+                        <span class="brand-tag highlight">iPhone 7 / 7 Plus</span>
+                        <span class="brand-tag highlight">iPhone 8 / 8 Plus / X</span>
+                        <span class="brand-tag">iPhone 4s / 5 / 5c</span>
+                        <span class="brand-tag">iPad (4th – 7th Gen)</span>
+                        <span class="brand-tag">iPad Air (1st &amp; 2nd Gen)</span>
+                        <span class="brand-tag">iPad Mini (2 – 4)</span>
+                        <span class="brand-tag">iPad Pro (1st &amp; 2nd Gen)</span>
+                        <span class="brand-tag">iPod Touch (5th – 7th Gen)</span>
+                    </div>
+                </div>
+
+                <div class="device-group" data-category="laptops">
+                    <h4>Laptops &amp; MacBooks <span>Hardware &amp; OS</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag highlight">MacBook Air &amp; Pro (Intel / M1–M4)</span>
+                        <span class="brand-tag highlight">Dell / HP / Lenovo / ThinkPad</span>
+                        <span class="brand-tag highlight">Asus / Acer / MSI</span>
+                        <span class="brand-tag">Logic Board &amp; IC Repair</span>
+                        <span class="brand-tag">LCD / Battery / Keyboard</span>
+                        <span class="brand-tag">BIOS / UEFI &amp; OS Recovery</span>
+                    </div>
+                </div>
+
+                <div class="device-group" data-category="android">
+                    <h4>Major Android Brands <span>2,500+ Models</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag highlight">Samsung (515+)</span>
+                        <span class="brand-tag highlight">Oppo (277+)</span>
+                        <span class="brand-tag highlight">Huawei &amp; Honor (236+)</span>
+                        <span class="brand-tag highlight">Vivo (225+)</span>
+                        <span class="brand-tag highlight">Xiaomi / Redmi / Poco (212+)</span>
+                        <span class="brand-tag">Realme (183+)</span>
+                        <span class="brand-tag">Tecno (175+)</span>
+                        <span class="brand-tag">Infinix (129+)</span>
+                        <span class="brand-tag">Itel (126+)</span>
+                        <span class="brand-tag">OnePlus (53+)</span>
+                    </div>
+                </div>
+
+                <div class="device-group" data-category="android">
+                    <h4>Additional Android Brands <span>1,000+ Models</span></h4>
+                    <div class="brand-tags">
+                        <span class="brand-tag">ZTE</span>
+                        <span class="brand-tag">Lenovo</span>
+                        <span class="brand-tag">LG</span>
+                        <span class="brand-tag">Nokia</span>
+                        <span class="brand-tag">Motorola</span>
+                        <span class="brand-tag">TCL</span>
+                        <span class="brand-tag">Asus</span>
+                        <span class="brand-tag">Hisense</span>
+                        <span class="brand-tag">Oukitel</span>
+                        <span class="brand-tag">Umidigi</span>
+                        <span class="brand-tag">Wiko</span>
+                        <span class="brand-tag">Alcatel</span>
+                        <span class="brand-tag">Meizu</span>
+                        <span class="brand-tag">Ulefone</span>
+                        <span class="brand-tag">Cubot</span>
+                        <span class="brand-tag">Micromax</span>
+                        <span class="brand-tag">+ 295 Other Models</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 26px; display: flex; justify-content: center;">
+                <a href="https://www.facebook.com/profile.php?id=61582774085939" class="btn">
+                    Message Specialists if Your Device is Supported
+                </a>
+            </div>
+        </div>
+
+        <!-- NEWS & UPDATES -->
+        <div class="card span-12" id="news">
+            <span class="section-label">Newsroom / Latest Updates</span>
+            <h2 style="font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; margin-bottom: 8px;">
+                Latest from Silver Q.
+            </h2>
+            <p style="max-width: 780px;">
+                Stay updated with our latest repair projects, service announcements, shop activities, and technical updates.
+            </p>
+
+            <div class="news-grid">
+
+                <a href="https://www.facebook.com/profile.php?id=61582774085939"
+                   target="_blank" rel="noopener" class="news-item">
+                    <span class="news-date">SHOP UPDATE / ANNOUNCEMENT</span>
+                    <h3>We're Buying Broken Phones!</h3>
+                    <p>
+                        Have an old, damaged, defective, or non-working phone? Silver Q. accepts inquiries for damaged devices. Send us the model, photos, and condition for assessment.
+                    </p>
+                    <span class="news-read">View on Facebook ↗</span>
+                </a>
+
+                <a href="https://www.facebook.com/profile.php?id=61582774085939"
+                   target="_blank" rel="noopener" class="news-item">
+                    <span class="news-date">TECHNICAL PROJECT / REPAIR</span>
+                    <h3>Advanced Device Repair</h3>
+                    <p>
+                        From hardware diagnostics to specialized electronics servicing, discover some of our repair projects and technical work.
+                    </p>
+                    <span class="news-read">View on Facebook ↗</span>
+                </a>
+
+                <a href="https://www.facebook.com/profile.php?id=61582774085939"
+                   target="_blank" rel="noopener" class="news-item">
+                    <span class="news-date">SERVICE ANNOUNCEMENT</span>
+                    <h3>Electronics &amp; Computer Services</h3>
+                    <p>
+                        Explore our range of smartphone, laptop, desktop, appliance, television, and electrical repair services.
+                    </p>
+                    <span class="news-read">View on Facebook ↗</span>
+                </a>
+
+            </div>
+
+            <div style="margin-top: 28px; display: flex; justify-content: center;">
+                <a href="https://www.facebook.com/profile.php?id=61582774085939"
+                   target="_blank" rel="noopener" class="btn">
+                    Follow Silver Q. on Facebook
+                </a>
+            </div>
+        </div>
+
+        <!-- PORTAL & HOURS -->
+        <div class="card span-8" id="portal">
+            <span class="section-label">Digital Service Portal</span>
+            <div class="fb-portal">
+                <div class="fb-page" 
+                     data-href="https://www.facebook.com/profile.php?id=61582774085939" 
+                     data-tabs="timeline,messages" 
+                     data-width="500" 
+                     data-height="560" 
+                     data-small-header="false" 
+                     data-adapt-container-width="true" 
+                     data-hide-cover="false" 
+                     data-show-facepile="true">
+                </div>
+            </div>
+        </div>
+
+        <div class="card span-4">
+            <span class="section-label">Uptime Protocol</span>
+            <div class="hours-block">
+                <div class="hours-label">Monday — Saturday</div>
+                <div class="hours-time">07:00 — 19:00</div>
+            </div>
+            <div class="hours-block" style="color: var(--accent-2);">
+                <div class="hours-label" style="color: var(--accent-2);">Sunday (Market Day)</div>
+                <div class="hours-time">06:00 — 19:00</div>
+            </div>
+
+            <span class="section-label" style="margin-top: 32px;">Technical Leadership</span>
+            <p style="font-size: 0.92rem; margin-bottom: 8px;">
+                Owner: <a href="https://www.facebook.com/silvestre.loloy.flores.quijano" class="leader-link">Silvestre Loloy Flores Quijano</a>
+            </p>
+            <p style="font-size: 0.92rem;">
+                Co-Owner: <a href="http://ziipzy.qzz.io/" class="leader-link" style="color: var(--accent-2);">Ziipzy</a>
+            </p>
+        </div>
+
+        <!-- MISSION -->
+        <div class="card span-12">
+            <span class="section-label">Shop Mission</span>
+            <p style="font-size: clamp(1.05rem, 2.3vw, 1.32rem); color: #e2e8f0; line-height: 1.65;">
+                In today's fast-paced world, when a crucial device or appliance breaks, you need an expert you can trust. We are your dedicated repair shop, focused entirely on bringing your essential electronics back to life. As <b>Electronics and Electrical Specialists</b>, we dive deep into the boards, chips, motors, and wiring of your gadgets to deliver lasting, reliable repairs.
+            </p>
+        </div>
+
+        <!-- LOCATION & DIRECTIONS -->
+        <div class="card span-12" id="location">
+            <span class="section-label">Localization &amp; Directions</span>
+            <div class="map-header">
+                <p>Behind Sagbayan Public Market, Danao Road, Sagbayan, Bohol.</p>
+                <div class="map-actions">
+                    <button class="map-btn" onclick="recenterMap()">Recenter Map</button>
+                    <a id="directions-btn" href="https://www.google.com/maps/dir/?api=1&destination=9.9147,124.0929" target="_blank" rel="noopener" class="map-btn primary">Go To Shop (Directions)</a>
+                </div>
+            </div>
+            <div id="map"></div>
+        </div>
+    </main>
+
+    <footer>
+        Silver Q. Electronics and Electrical Specialists<br>
+        Quality Connections, Lasting Repairs Since 1998
+    </footer>
+
+    <script>
+        // --- OPTIMIZING FOR MOBILE OR DESKTOP INTRO ---
+        const isMobile = window.innerWidth <= 900 || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+        document.getElementById('device-mode').textContent = isMobile ? 'Mobile' : 'Desktop';
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('intro-loader').classList.add('fade-out');
+            }, 1150);
+        });
+
+        // --- MOBILE MENU ---
+        function toggleMobileMenu() {
+            document.getElementById('mobile-drawer').classList.toggle('open');
+        }
+
+        // --- 3D CYLINDER & OVERLAY ---
+        const items = ["Smartphones", "Laptops", "MacBooks", "Rice Cookers", "Washers", "Televisions", "Mainboards", "Etc."];
+        const cylinder = document.getElementById('cylinder');
+        const listContainer = document.getElementById('list-container');
+        const overlay = document.getElementById('expand-overlay');
+
+        items.forEach((text, i) => {
+            const div = document.createElement('div');
+            div.className = 'cylinder-item' + (text === "Etc." ? ' etc-highlight' : '');
+            div.style.transform = `rotateX(${(360/items.length)*i}deg) translateZ(100px)`;
+            div.textContent = text;
+            cylinder.appendChild(div);
+
+            const li = document.createElement('li');
+            li.textContent = text;
+            if(text === "Etc.") li.style.color = 'var(--accent-2)';
+            listContainer.appendChild(li);
+        });
+
+        function expandList() {
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.classList.add('active'); }, 10);
+            document.querySelectorAll('.expanded-list li').forEach((li, i) => {
+                setTimeout(() => { li.classList.add('show'); }, 150 + (i * 60));
+            });
+        }
+
+        function closeList() {
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                document.querySelectorAll('.expanded-list li').forEach(li => li.classList.remove('show'));
+            }, 350);
+        }
+
+        // --- DEVICE CATEGORY FILTER ---
+        function filterDevices(category, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.device-group').forEach(group => {
+                if (category === 'all' || group.dataset.category === category) {
+                    group.classList.remove('hidden');
+                } else {
+                    group.classList.add('hidden');
+                }
+            });
+        }
+
+        // --- INTERACTIVE BACKGROUND ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouse = { x: null, y: null };
+        window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.8 + 0.4;
+                this.baseX = this.x; this.baseY = this.y;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(124, 77, 255, 0.35)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if (distance < 140) {
+                    this.x -= (dx / distance) * (140 - distance) / 12;
+                    this.y -= (dy / distance) * (140 - distance) / 12;
+                } else {
+                    this.x -= (this.x - this.baseX) / 12;
+                    this.y -= (this.y - this.baseY) / 12;
+                }
+            }
+        }
+
+        function initBG() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            particles = [];
+            const count = window.innerWidth <= 900 ? 60 : 120;
+            for (let i = 0; i < count; i++) { particles.push(new Particle()); }
+        }
+
+        function animateBG() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateBG);
+        }
+
+        window.addEventListener('resize', initBG);
+        initBG(); animateBG();
+
+        // --- INTERACTIVE MAP ---
+        const shopCoords = [9.9147, 124.0929];
+        const map = L.map('map', {
+            zoomControl: true,
+            scrollWheelZoom: false,
+            dragging: true,
+            tap: true
+        }).setView(shopCoords, 17);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+
+        const marker = L.marker(shopCoords).addTo(map)
+            .bindPopup('<b>Silver Q. Electronics</b><br>Behind Sagbayan Public Market, Bohol')
+            .openPopup();
+
+        function recenterMap() {
+            map.setView(shopCoords, 17, { animate: true });
+            marker.openPopup();
+        }
+
+        // --- AUTO-DETECT OS FOR MAPS ---
+        const isAppleDevice = /iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+        if (isAppleDevice) {
+            document.getElementById('directions-btn').href = "https://maps.apple.com/?daddr=9.9147,124.0929&dirflg=d";
+        }
+    </script>
+</body>
+</html>
