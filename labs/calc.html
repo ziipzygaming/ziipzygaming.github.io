@@ -1,1 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator | ZIIPZY Labs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --bright-snow: #f8f9fa;
+            --platinum: #e9ecef;
+            --pale-slate: #ced4da;
+            --pale-slate-2: #adb5bd;
+            --slate-grey: #6c757d;
+            --iron-grey: #495057;
+            --gunmetal: #343a40;
+            --carbon-black: #212529;
+            --bg-color: var(--bright-snow);
+            --surface-color: var(--platinum);
+            --text-main: var(--carbon-black);
+            --text-sub: var(--slate-grey);
+            --nav-bg: rgba(248, 249, 250, 0.88);
+            --accent-glow: rgba(52, 58, 64, 0.1);
+            --footer-bg: var(--carbon-black);
+            --footer-text: var(--bright-snow);
+            --radius-huge: 56px;
+            --radius-large: 32px;
+            --radius-small: 16px;
+            --transition-smooth: all 0.3s ease;
+        }
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --bg-color: var(--carbon-black);
+            --surface-color: var(--gunmetal);
+            --text-main: var(--bright-snow);
+            --text-sub: var(--pale-slate-2);
+            --nav-bg: rgba(33, 37, 41, 0.88);
+            --accent-glow: rgba(248, 249, 250, 0.08);
+            --footer-bg: #111;
+        }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Google Sans', sans-serif;
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .calc-main {
+            flex: 1;
+            display: grid;
+            place-items: center;
+            padding: 128px 8% 72px;
+        }
+        .calc-coming-soon {
+            width: min(100%, 820px);
+            padding: clamp(28px, 7vw, 72px);
+            background: var(--surface-color);
+            border-radius: var(--radius-huge);
+            text-align: center;
+        }
+        .calc-coming-soon .eyebrow {
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+        .calc-coming-soon h1 {
+            margin: 14px 0;
+            font: 700 clamp(2.6rem, 10vw, 6rem)/0.98 'Space Grotesk', sans-serif;
+            letter-spacing: -0.06em;
+        }
+        .calc-coming-soon > p:last-of-type {
+            max-width: 48ch;
+            margin: 0 auto;
+            color: var(--text-sub);
+        }
+        .calc-coming-soon .action-btn {
+            min-height: 48px;
+            width: fit-content;
+            margin: 28px auto 0;
+            border-radius: 100px;
+        }
+        @media (max-width: 640px) {
+            .calc-main { padding: 104px 16px 40px; }
+            .calc-coming-soon { border-radius: 28px; }
+        }
+    </style>
+    <link rel="stylesheet" href="/assets/site-shell.css">
+    <link rel="stylesheet" href="/assets/site-components.css">
+    <link rel="stylesheet" href="/assets/site-responsive.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">ZIIPZY</a>
+        <button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Toggle light and dark theme">Switch Theme</button>
+    </nav>
 
+    <main class="calc-main">
+        <section class="calc-coming-soon">
+            <p class="eyebrow">ZIIPZY Labs · Coming soon</p>
+            <h1>Calculator.</h1>
+            <p>This experiment is still in progress. Check back soon for the calculator project.</p>
+            <a href="/labs/" class="action-btn">Back to Labs</a>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-logo">ZIIPZY</div>
+        <div class="footer-links">
+            <a href="https://github.com/ziipzygaming" class="footer-link">GitHub Profile</a>
+            <a href="/labs/" class="footer-link">Labs</a>
+            <a href="/socials.html" class="footer-link">Socials</a>
+            <a href="mailto:hello@ziipzy.io" class="footer-link">Contact</a>
+        </div>
+        <p style="margin-top: 40px; font-size: 12px; opacity: 0.5;">© 2026 Ziipzy Creative. Built with Material 3 Expressive Logic.</p>
+        <div class="dmca-badge-wrap" style="margin: 24px auto 0; width: max-content; max-width: 100%;">
+            <a href="//www.dmca.com/Protection/Status.aspx?ID=e6a9d394-9b28-4c81-b0a8-6a16172bb4fd" title="DMCA.com Protection Status" class="dmca-badge" style="display: inline-block;">
+                <img src="https://images.dmca.com/Badges/dmca-badge-w250-1x1-03.png?ID=e6a9d394-9b28-4c81-b0a8-6a16172bb4fd" alt="DMCA.com Protection Status" style="display: block; width: 125px; max-width: 100%; height: auto;">
+            </a>
+            <script src="https://images.dmca.com/Badges/DMCABadgeHelper.min.js"></script>
+        </div>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            const root = document.documentElement;
+            const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("theme", next);
+        }
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+            document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+    </script>
+</body>
+</html>
